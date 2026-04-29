@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أذكاري</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #0d3b1e;
+    --green-mid: #145a32;
+    --green-accent: #1e8449;
+    --green-light: #27ae60;
+    --green-glow: #2ecc71;
+    --gold: #d4ac0d;
+    --gold-light: #f1c40f;
+    --cream: #fdf6e3;
+    --white: #ffffff;
+    --text-main: #f0f0e8;
+    --text-sub: #a8d5b5;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: ‘Cairo’, sans-serif;
+background: var(–green-dark);
+color: var(–text-main);
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* Geometric background pattern */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background-image:
+repeating-linear-gradient(60deg, transparent, transparent 40px, rgba(30,132,73,0.04) 40px, rgba(30,132,73,0.04) 41px),
+repeating-linear-gradient(-60deg, transparent, transparent 40px, rgba(30,132,73,0.04) 40px, rgba(30,132,73,0.04) 41px),
+repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(30,132,73,0.03) 40px, rgba(30,132,73,0.03) 41px);
+pointer-events: none;
+z-index: 0;
+}
+
+/* ===== HEADER ===== */
+header {
+position: relative;
+z-index: 10;
+text-align: center;
+padding: 2.5rem 1rem 1.5rem;
+background: linear-gradient(180deg, rgba(10,35,18,0.95) 0%, transparent 100%);
+}
+
+.app-title {
+font-family: ‘Amiri’, serif;
+font-size: clamp(2rem, 6vw, 3.5rem);
+color: var(–gold-light);
+letter-spacing: 2px;
+text-shadow: 0 0 30px rgba(212,172,13,0.4);
+margin-bottom: 0.3rem;
+}
+
+.app-subtitle {
+font-size: 0.9rem;
+color: var(–text-sub);
+letter-spacing: 1px;
+}
+
+.divider-ornament {
+margin: 1rem auto;
+width: 200px;
+height: 2px;
+background: linear-gradient(90deg, transparent, var(–gold), transparent);
+position: relative;
+}
+
+.divider-ornament::before {
+content: ‘✦’;
+position: absolute;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+color: var(–gold);
+font-size: 0.8rem;
+background: var(–green-dark);
+padding: 0 8px;
+}
+
+/* ===== MAIN SCREEN - CATEGORY WHEEL ===== */
+#home-screen {
+position: relative;
+z-index: 10;
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 1rem 1rem 3rem;
+min-height: calc(100vh - 160px);
+justify-content: center;
+}
+
+.wheel-label {
+font-size: 0.85rem;
+color: var(–text-sub);
+margin-bottom: 2rem;
+letter-spacing: 2px;
+text-transform: uppercase;
+}
+
+.wheel-container {
+position: relative;
+width: 340px;
+height: 340px;
+margin: 0 auto 2.5rem;
+}
+
+/* Glow ring */
+.wheel-container::before {
+content: ‘’;
+position: absolute;
+inset: -8px;
+border-radius: 50%;
+background: conic-gradient(
+from 0deg,
+var(–green-accent), var(–green-light), var(–green-glow),
+var(–green-light), var(–green-accent), var(–green-mid),
+var(–green-accent)
+);
+opacity: 0.35;
+filter: blur(8px);
+animation: ringPulse 4s ease-in-out infinite;
+}
+
+@keyframes ringPulse {
+0%, 100% { opacity: 0.25; transform: scale(1); }
+50% { opacity: 0.5; transform: scale(1.02); }
+}
+
+.wheel-svg {
+width: 340px;
+height: 340px;
+border-radius: 50%;
+cursor: pointer;
+filter: drop-shadow(0 8px 32px rgba(0,0,0,0.5));
+animation: wheelFloat 6s ease-in-out infinite;
+}
+
+@keyframes wheelFloat {
+0%, 100% { transform: translateY(0); }
+50% { transform: translateY(-6px); }
+}
+
+.wheel-center-btn {
+position: absolute;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+width: 80px;
+height: 80px;
+border-radius: 50%;
+background: linear-gradient(135deg, var(–green-mid), var(–green-dark));
+border: 2px solid var(–gold);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.4rem;
+color: var(–gold-light);
+box-shadow: 0 0 20px rgba(212,172,13,0.3), inset 0 0 15px rgba(0,0,0,0.3);
+cursor: pointer;
+transition: all 0.3s;
+z-index: 5;
+}
+
+.wheel-center-btn:hover {
+box-shadow: 0 0 35px rgba(212,172,13,0.5), inset 0 0 15px rgba(0,0,0,0.3);
+transform: translate(-50%, -50%) scale(1.08);
+}
+
+.wheel-slice {
+cursor: pointer;
+transition: opacity 0.2s;
+}
+
+.wheel-slice:hover { opacity: 0.85; }
+
+/* Category label below wheel */
+.selected-label {
+font-family: ‘Amiri’, serif;
+font-size: 1.6rem;
+color: var(–gold-light);
+min-height: 2.5rem;
+text-align: center;
+transition: all 0.3s;
+text-shadow: 0 0 20px rgba(212,172,13,0.4);
+}
+
+.start-btn {
+margin-top: 1.2rem;
+padding: 0.8rem 2.8rem;
+background: linear-gradient(135deg, var(–green-accent), var(–green-light));
+border: 1px solid rgba(212,172,13,0.3);
+border-radius: 50px;
+color: var(–white);
+font-family: ‘Cairo’, sans-serif;
+font-size: 1rem;
+font-weight: 600;
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 0.6rem;
+transition: all 0.3s;
+box-shadow: 0 4px 20px rgba(39,174,96,0.3);
+opacity: 0;
+transform: translateY(10px);
+pointer-events: none;
+}
+
+.start-btn.visible {
+opacity: 1;
+transform: translateY(0);
+pointer-events: all;
+}
+
+.start-btn:hover {
+transform: translateY(-2px);
+box-shadow: 0 8px 30px rgba(39,174,96,0.5);
+}
+
+.arrow-icon { font-size: 1.1rem; }
+
+/* ===== ADHKAR SCREEN ===== */
+#adhkar-screen {
+display: none;
+position: relative;
+z-index: 10;
+min-height: 100vh;
+flex-direction: column;
+}
+
+#adhkar-screen.active { display: flex; }
+
+.adhkar-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 1.2rem 1.5rem;
+background: linear-gradient(180deg, rgba(10,35,18,0.98) 0%, rgba(13,59,30,0.9) 100%);
+border-bottom: 1px solid rgba(212,172,13,0.2);
+position: sticky;
+top: 0;
+z-index: 20;
+}
+
+.back-btn {
+background: rgba(30,132,73,0.3);
+border: 1px solid rgba(212,172,13,0.3);
+color: var(–gold-light);
+padding: 0.5rem 1rem;
+border-radius: 30px;
+font-family: ‘Cairo’, sans-serif;
+font-size: 0.9rem;
+cursor: pointer;
+transition: all 0.3s;
+display: flex;
+align-items: center;
+gap: 0.4rem;
+}
+
+.back-btn:hover {
+background: rgba(30,132,73,0.6);
+box-shadow: 0 0 15px rgba(212,172,13,0.2);
+}
+
+.category-title-header {
+font-family: ‘Amiri’, serif;
+font-size: 1.4rem;
+color: var(–gold-light);
+text-align: center;
+}
+
+.progress-info {
+font-size: 0.8rem;
+color: var(–text-sub);
+text-align: left;
+direction: ltr;
+}
+
+/* Progress bar */
+.progress-bar-wrap {
+height: 3px;
+background: rgba(255,255,255,0.08);
+position: relative;
+}
+
+.progress-bar-fill {
+height: 100%;
+background: linear-gradient(90deg, var(–green-accent), var(–gold));
+transition: width 0.5s ease;
+}
+
+/* Adhkar content */
+.adhkar-content {
+flex: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 2rem 1.5rem;
+min-height: calc(100vh - 80px);
+}
+
+.dhikr-card {
+background: linear-gradient(135deg,
+rgba(20,90,50,0.6) 0%,
+rgba(13,59,30,0.8) 100%
+);
+border: 1px solid rgba(212,172,13,0.25);
+border-radius: 24px;
+padding: 2.5rem 2rem;
+max-width: 680px;
+width: 100%;
+text-align: center;
+position: relative;
+box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+animation: cardIn 0.4s ease;
+}
+
+@keyframes cardIn {
+from { opacity: 0; transform: translateY(20px) scale(0.97); }
+to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Ornamental corners */
+.dhikr-card::before,
+.dhikr-card::after {
+content: ‘❧’;
+position: absolute;
+font-size: 1.2rem;
+color: rgba(212,172,13,0.4);
+}
+.dhikr-card::before { top: 12px; right: 16px; }
+.dhikr-card::after { bottom: 12px; left: 16px; transform: scaleX(-1); }
+
+.dhikr-number-badge {
+display: inline-block;
+background: linear-gradient(135deg, var(–green-accent), var(–green-mid));
+border: 1px solid rgba(212,172,13,0.4);
+color: var(–gold-light);
+font-size: 0.75rem;
+padding: 0.25rem 0.9rem;
+border-radius: 20px;
+margin-bottom: 1.5rem;
+letter-spacing: 1px;
+}
+
+.dhikr-text {
+font-family: ‘Amiri’, serif;
+font-size: clamp(1.2rem, 4vw, 1.7rem);
+line-height: 2.2;
+color: var(–cream);
+margin-bottom: 1.5rem;
+text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.dhikr-source {
+font-size: 0.8rem;
+color: var(–text-sub);
+margin-bottom: 1.5rem;
+font-style: italic;
+border-top: 1px solid rgba(255,255,255,0.08);
+padding-top: 1rem;
+}
+
+/* Counter */
+.counter-section {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 1.2rem;
+margin-top: 0.5rem;
+}
+
+.counter-display {
+width: 70px;
+height: 70px;
+border-radius: 50%;
+background: linear-gradient(135deg, var(–green-mid), rgba(13,59,30,0.9));
+border: 2px solid var(–gold);
+display: flex;
+align-items: center;
+justify-content: center;
+font-family: ‘Cairo’, sans-serif;
+font-size: 1.5rem;
+font-weight: 700;
+color: var(–gold-light);
+box-shadow: 0 0 20px rgba(212,172,13,0.25);
+position: relative;
+}
+
+.counter-label {
+position: absolute;
+bottom: -22px;
+left: 50%;
+transform: translateX(-50%);
+font-size: 0.65rem;
+color: var(–text-sub);
+white-space: nowrap;
+}
+
+.counter-btn {
+width: 52px;
+height: 52px;
+border-radius: 50%;
+border: none;
+cursor: pointer;
+font-size: 1.3rem;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.2s;
+}
+
+.counter-dec {
+background: rgba(180,50,50,0.3);
+border: 1px solid rgba(231,76,60,0.4);
+color: #e74c3c;
+}
+.counter-dec:hover { background: rgba(180,50,50,0.5); transform: scale(1.1); }
+
+.counter-inc {
+background: rgba(30,132,73,0.4);
+border: 1px solid rgba(46,204,113,0.4);
+color: var(–green-glow);
+}
+.counter-inc:hover { background: rgba(30,132,73,0.7); transform: scale(1.1); }
+
+/* Navigation */
+.nav-buttons {
+display: flex;
+justify-content: center;
+gap: 1rem;
+margin-top: 2.5rem;
+max-width: 680px;
+width: 100%;
+}
+
+.nav-btn {
+flex: 1;
+padding: 0.9rem 1.5rem;
+border-radius: 14px;
+border: 1px solid rgba(212,172,13,0.2);
+cursor: pointer;
+font-family: ‘Cairo’, sans-serif;
+font-size: 0.95rem;
+font-weight: 600;
+transition: all 0.3s;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 0.5rem;
+max-width: 200px;
+}
+
+.nav-prev {
+background: rgba(20,90,50,0.4);
+color: var(–text-sub);
+}
+.nav-prev:hover:not(:disabled) {
+background: rgba(20,90,50,0.7);
+color: var(–white);
+border-color: rgba(212,172,13,0.4);
+}
+
+.nav-next {
+background: linear-gradient(135deg, var(–green-accent), var(–green-light));
+color: white;
+border-color: transparent;
+box-shadow: 0 4px 16px rgba(30,132,73,0.4);
+}
+.nav-next:hover:not(:disabled) {
+transform: translateY(-2px);
+box-shadow: 0 8px 25px rgba(30,132,73,0.6);
+}
+
+.nav-btn:disabled {
+opacity: 0.3;
+cursor: not-allowed;
+}
+
+/* Done screen */
+.done-overlay {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(10,35,18,0.97);
+z-index: 100;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 2rem;
+animation: fadeIn 0.5s ease;
+}
+
+.done-overlay.active { display: flex; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.done-icon {
+font-size: 4rem;
+margin-bottom: 1rem;
+animation: bounceIn 0.6s ease 0.2s both;
+}
+
+@keyframes bounceIn {
+0% { transform: scale(0); }
+60% { transform: scale(1.2); }
+100% { transform: scale(1); }
+}
+
+.done-title {
+font-family: ‘Amiri’, serif;
+font-size: 2.5rem;
+color: var(–gold-light);
+margin-bottom: 0.5rem;
+}
+
+.done-sub {
+color: var(–text-sub);
+margin-bottom: 2rem;
+font-size: 1rem;
+}
+
+.done-home-btn {
+padding: 0.9rem 2.5rem;
+background: linear-gradient(135deg, var(–green-accent), var(–green-light));
+border: none;
+border-radius: 50px;
+color: white;
+font-family: ‘Cairo’, sans-serif;
+font-size: 1rem;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s;
+box-shadow: 0 4px 20px rgba(39,174,96,0.4);
+}
+
+.done-home-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(39,174,96,0.6); }
+
+/* Indicator dots */
+.dots-row {
+display: flex;
+gap: 6px;
+justify-content: center;
+margin-top: 1.5rem;
+flex-wrap: wrap;
+max-width: 400px;
+}
+
+.dot {
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: rgba(255,255,255,0.15);
+transition: all 0.3s;
+}
+
+.dot.active { background: var(–gold); transform: scale(1.3); }
+.dot.done { background: var(–green-glow); }
+</style>
+
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+
+<div id="home-screen">
+  <header>
+    <div class="app-title">أَذْكَارِي</div>
+    <div class="app-subtitle">حصن المسلم اليومي</div>
+    <div class="divider-ornament"></div>
+  </header>
+
+  <p class="wheel-label">اختر نوع الأذكار</p>
+
+  <div class="wheel-container">
+    <svg class="wheel-svg" viewBox="0 0 340 340" id="wheelSvg">
+      <defs>
+        <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#1e8449" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#0d3b1e" stop-opacity="0.9"/>
+        </radialGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- Background circle -->
+      <circle cx="170" cy="170" r="165" fill="url(#bgGrad)" stroke="rgba(212,172,13,0.3)" stroke-width="1.5"/>
+    </svg>
+    <div class="wheel-center-btn" id="centerBtn">☽</div>
+  </div>
+
+  <div class="selected-label" id="selectedLabel">— اختر من الدائرة —</div>
+  <button class="start-btn" id="startBtn" onclick="openCategory()">
+    ابدأ الأذكار <span class="arrow-icon">←</span>
+  </button>
+</div>
+
+<!-- ADHKAR SCREEN -->
+
+<div id="adhkar-screen">
+  <div class="adhkar-header">
+    <button class="back-btn" onclick="goHome()">→ رجوع</button>
+    <div class="category-title-header" id="screenCatTitle">أذكار الصباح</div>
+    <div class="progress-info" id="progressInfo">1 / 1</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="adhkar-content">
+    <div class="dhikr-card" id="dhikrCard">
+      <div class="dhikr-number-badge" id="dhikrBadge">الذكر الأول</div>
+      <div class="dhikr-text" id="dhikrText"></div>
+      <div class="dhikr-source" id="dhikrSource"></div>
+      <div class="counter-section" id="counterSection">
+        <button class="counter-btn counter-dec" onclick="decCount()">−</button>
+        <div class="counter-display" id="counterDisplay">
+          <span id="countNum">0</span>
+          <span class="counter-label" id="counterLabel">من 3</span>
+        </div>
+        <button class="counter-btn counter-inc" onclick="incCount()">+</button>
+      </div>
+    </div>
+
+```
+<div class="dots-row" id="dotsRow"></div>
+
+<div class="nav-buttons">
+  <button class="nav-btn nav-prev" id="prevBtn" onclick="prevDhikr()">→ السابق</button>
+  <button class="nav-btn nav-next" id="nextBtn" onclick="nextDhikr()">التالي ←</button>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- DONE OVERLAY -->
+
+<div class="done-overlay" id="doneOverlay">
+  <div class="done-icon">🌿</div>
+  <div class="done-title">أحسنت!</div>
+  <div class="done-sub">اكتملت أذكارك، تقبّل الله منك</div>
+  <button class="done-home-btn" onclick="goHome()">العودة للرئيسية</button>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const categories = [
+  { id: 'sabah', label: 'أذكار الصباح', icon: '🌅', color: '#e67e22' },
+  { id: 'masa', label: 'أذكار المساء', icon: '🌙', color: '#8e44ad' },
+  { id: 'nawm', label: 'أذكار النوم', icon: '✨', color: '#2980b9' },
+  { id: 'salah', label: 'أذكار الصلاة', icon: '🕌', color: '#27ae60' },
+  { id: 'safar', label: 'أذكار السفر', icon: '🌍', color: '#c0392b' },
+  { id: 'khuruj', label: 'أذكار الخروج', icon: '🚪', color: '#16a085' },
+  { id: 'taam', label: 'أذكار الطعام', icon: '🍽️', color: '#d35400' },
+];
+
+const adhkar = {
+  sabah: [
+    { text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.', source: 'رواه مسلم', count: 1 },
+    { text: 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.', source: 'رواه الترمذي', count: 1 },
+    { text: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.', source: 'رواه البخاري — سيد الاستغفار', count: 1 },
+    { text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.', source: 'رواه مسلم', count: 100 },
+    { text: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.', source: 'رواه مسلم', count: 3 },
+  ],
+  masa: [
+    { text: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.', source: 'رواه مسلم', count: 1 },
+    { text: 'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.', source: 'رواه الترمذي', count: 1 },
+    { text: 'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ.', source: 'رواه أبو داود', count: 3 },
+    { text: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ.', source: 'رواه ابن ماجه', count: 3 },
+    { text: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.', source: 'رواه مسلم', count: 3 },
+  ],
+  nawm: [
+    { text: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.', source: 'رواه البخاري', count: 1 },
+    { text: 'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.', source: 'رواه أبو داود', count: 3 },
+    { text: 'سُبْحَانَ اللَّهِ — الْحَمْدُ لِلَّهِ — اللَّهُ أَكْبَرُ', source: 'رواه البخاري ومسلم', count: 33 },
+    { text: 'آيَةُ الْكُرْسِيِّ: اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ...', source: 'رواه البخاري', count: 1 },
+    { text: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ', source: 'رواه البخاري', count: 3 },
+  ],
+  salah: [
+    { text: 'سُبْحَانَ اللَّهِ — الْحَمْدُ لِلَّهِ — اللَّهُ أَكْبَرُ (بعد كل صلاة)', source: 'رواه مسلم', count: 33 },
+    { text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.', source: 'رواه مسلم', count: 1 },
+    { text: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ.', source: 'رواه أبو داود', count: 1 },
+    { text: 'آيَةُ الْكُرْسِيِّ دُبُرَ كُلِّ صَلَاةٍ مَكْتُوبَةٍ.', source: 'رواه النسائي', count: 1 },
+    { text: 'اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ.', source: 'رواه البخاري ومسلم', count: 1 },
+  ],
+  safar: [
+    { text: 'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ.', source: 'رواه مسلم — عند ركوب وسيلة السفر', count: 1 },
+    { text: 'اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى.', source: 'رواه مسلم', count: 1 },
+    { text: 'اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ.', source: 'رواه مسلم', count: 1 },
+    { text: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ.', source: 'رواه مسلم', count: 1 },
+  ],
+  khuruj: [
+    { text: 'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.', source: 'رواه أبو داود والترمذي', count: 1 },
+    { text: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَضِلَّ أَوْ أُضَلَّ، أَوْ أَزِلَّ أَوْ أُزَلَّ، أَوْ أَظْلِمَ أَوْ أُظْلَمَ، أَوْ أَجْهَلَ أَوْ يُجْهَلَ عَلَيَّ.', source: 'رواه أبو داود وابن ماجه', count: 1 },
+  ],
+  taam: [
+    { text: 'بِسْمِ اللَّهِ (عند البدء بالأكل).', source: 'رواه البخاري', count: 1 },
+    { text: 'بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ (إن نُسي في أول الطعام).', source: 'رواه أبو داود', count: 1 },
+    { text: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ.', source: 'رواه أبو داود والترمذي — بعد الطعام', count: 1 },
+    { text: 'اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَأَطْعِمْنَا خَيْرًا مِنْهُ (عند شرب اللبن).', source: 'رواه الترمذي', count: 1 },
+  ],
+};
+
+// ============================================================
+// WHEEL DRAWING
+// ============================================================
+let selectedCatIndex = -1;
+let currentCatId = null;
+let currentIndex = 0;
+let currentCount = 0;
+
+function drawWheel() {
+  const svg = document.getElementById('wheelSvg');
+  const n = categories.length;
+  const cx = 170, cy = 170, r = 155, innerR = 52;
+  const sliceAngle = (2 * Math.PI) / n;
+  const startOffset = -Math.PI / 2;
+
+  // Colors for slices
+  const sliceColors = [
+    'rgba(230,126,34,0.55)', 'rgba(142,68,173,0.55)', 'rgba(41,128,185,0.55)',
+    'rgba(39,174,96,0.55)', 'rgba(192,57,43,0.55)', 'rgba(22,160,133,0.55)',
+    'rgba(211,84,0,0.55)'
+  ];
+
+  categories.forEach((cat, i) => {
+    const startAngle = startOffset + i * sliceAngle;
+    const endAngle = startOffset + (i + 1) * sliceAngle;
+    const midAngle = (startAngle + endAngle) / 2;
+
+    // Outer arc points
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    // Inner arc points
+    const ix1 = cx + innerR * Math.cos(endAngle);
+    const iy1 = cy + innerR * Math.sin(endAngle);
+    const ix2 = cx + innerR * Math.cos(startAngle);
+    const iy2 = cy + innerR * Math.sin(startAngle);
+
+    const d = `M ${ix2} ${iy2} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} L ${ix1} ${iy1} A ${innerR} ${innerR} 0 0 0 ${ix2} ${iy2} Z`;
+
+    // Slice group
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.classList.add('wheel-slice');
+    g.setAttribute('data-index', i);
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', sliceColors[i]);
+    path.setAttribute('stroke', 'rgba(212,172,13,0.4)');
+    path.setAttribute('stroke-width', '1');
+    g.appendChild(path);
+
+    // Icon
+    const iconR = (r + innerR) / 2;
+    const iconX = cx + iconR * Math.cos(midAngle);
+    const iconY = cy + iconR * Math.sin(midAngle);
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    icon.setAttribute('x', iconX);
+    icon.setAttribute('y', iconY - 10);
+    icon.setAttribute('text-anchor', 'middle');
+    icon.setAttribute('dominant-baseline', 'middle');
+    icon.setAttribute('font-size', '18');
+    icon.textContent = cat.icon;
+    g.appendChild(icon);
+
+    // Label
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('x', iconX);
+    label.setAttribute('y', iconY + 14);
+    label.setAttribute('text-anchor', 'middle');
+    label.setAttribute('dominant-baseline', 'middle');
+    label.setAttribute('font-size', '9.5');
+    label.setAttribute('fill', '#f0f0e8');
+    label.setAttribute('font-family', 'Cairo, sans-serif');
+
+    // Shorten label for wheel
+    const short = cat.label.replace('أذكار ', '');
+    label.textContent = short;
+    g.appendChild(label);
+
+    g.addEventListener('click', () => selectCategory(i));
+    svg.appendChild(g);
+  });
+}
+
+function selectCategory(i) {
+  selectedCatIndex = i;
+  // Highlight selected slice
+  document.querySelectorAll('.wheel-slice path').forEach((p, idx) => {
+    if (idx === i) {
+      p.setAttribute('fill', 'rgba(212,172,13,0.5)');
+      p.setAttribute('stroke', 'rgba(212,172,13,0.9)');
+      p.setAttribute('stroke-width', '2');
+    } else {
+      const colors = [
+        'rgba(230,126,34,0.55)', 'rgba(142,68,173,0.55)', 'rgba(41,128,185,0.55)',
+        'rgba(39,174,96,0.55)', 'rgba(192,57,43,0.55)', 'rgba(22,160,133,0.55)',
+        'rgba(211,84,0,0.55)'
+      ];
+      p.setAttribute('fill', colors[idx]);
+      p.setAttribute('stroke', 'rgba(212,172,13,0.4)');
+      p.setAttribute('stroke-width', '1');
+    }
+  });
+
+  document.getElementById('selectedLabel').textContent = categories[i].label;
+  const btn = document.getElementById('startBtn');
+  btn.classList.add('visible');
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function openCategory() {
+  if (selectedCatIndex < 0) return;
+  currentCatId = categories[selectedCatIndex].id;
+  currentIndex = 0;
+  currentCount = 0;
+
+  document.getElementById('home-screen').style.display = 'none';
+  document.getElementById('adhkar-screen').classList.add('active');
+  document.getElementById('screenCatTitle').textContent = categories[selectedCatIndex].label;
+
+  renderDhikr();
+  buildDots();
+}
+
+function goHome() {
+  document.getElementById('adhkar-screen').classList.remove('active');
+  document.getElementById('doneOverlay').classList.remove('active');
+  document.getElementById('home-screen').style.display = 'flex';
+  document.getElementById('home-screen').style.flexDirection = 'column';
+  document.getElementById('home-screen').style.alignItems = 'center';
+}
+
+function renderDhikr() {
+  const list = adhkar[currentCatId];
+  const item = list[currentIndex];
+  currentCount = 0;
+
+  document.getElementById('dhikrText').textContent = item.text;
+  document.getElementById('dhikrSource').textContent = item.source;
+  document.getElementById('dhikrBadge').textContent = getOrdinal(currentIndex + 1);
+  document.getElementById('countNum').textContent = '0';
+  document.getElementById('counterLabel').textContent = 'من ' + item.count;
+  document.getElementById('progressInfo').textContent = (currentIndex + 1) + ' / ' + list.length;
+  document.getElementById('progressFill').style.width = ((currentIndex + 1) / list.length * 100) + '%';
+
+  // Show/hide counter
+  document.getElementById('counterSection').style.display = item.count > 1 ? 'flex' : 'none';
+
+  // Nav buttons
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').textContent = currentIndex === list.length - 1 ? 'إنهاء ✓' : 'التالي ←';
+
+  // Dots
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.classList.remove('active', 'done');
+    if (i < currentIndex) d.classList.add('done');
+    else if (i === currentIndex) d.classList.add('active');
+  });
+
+  // Animate card
+  const card = document.getElementById('dhikrCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'cardIn 0.4s ease';
+}
+
+function buildDots() {
+  const list = adhkar[currentCatId];
+  const row = document.getElementById('dotsRow');
+  row.innerHTML = '';
+  list.forEach(() => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    row.appendChild(d);
+  });
+}
+
+function getOrdinal(n) {
+  const ordinals = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
+  return 'الذكر ' + (ordinals[n - 1] || n);
+}
+
+function incCount() {
+  const list = adhkar[currentCatId];
+  const item = list[currentIndex];
+  if (currentCount < item.count) {
+    currentCount++;
+    document.getElementById('countNum').textContent = currentCount;
+    if (currentCount === item.count) {
+      document.getElementById('counterDisplay').style.borderColor = 'var(--green-glow)';
+      document.getElementById('counterDisplay').style.boxShadow = '0 0 25px rgba(46,204,113,0.5)';
+    }
+  }
+}
+
+function decCount() {
+  if (currentCount > 0) {
+    currentCount--;
+    document.getElementById('countNum').textContent = currentCount;
+    document.getElementById('counterDisplay').style.borderColor = 'var(--gold)';
+    document.getElementById('counterDisplay').style.boxShadow = '0 0 20px rgba(212,172,13,0.25)';
+  }
+}
+
+function nextDhikr() {
+  const list = adhkar[currentCatId];
+  if (currentIndex < list.length - 1) {
+    currentIndex++;
+    renderDhikr();
+  } else {
+    document.getElementById('doneOverlay').classList.add('active');
+  }
+}
+
+function prevDhikr() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderDhikr();
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+drawWheel();
+</script>
+
+</body>
+</html>
